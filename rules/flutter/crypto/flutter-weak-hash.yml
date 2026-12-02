@@ -1,0 +1,37 @@
+rules:
+  - id: flutter-weak-hash
+    languages:
+      - dart
+    severity: WARNING
+    message: >
+      Weak hash algorithm (MD5/SHA-1) detected. These are vulnerable to
+      collision attacks. Use SHA-256 or stronger for integrity/fingerprints,
+      or a password hashing algorithm (argon2/bcrypt/scrypt/PBKDF2) for passwords.
+    pattern-either:
+      # package:crypto: md5.convert(x), crypto.md5.convert(x), bind, startChunkedConversion
+      - patterns:
+          - pattern: $HASH.$METHOD(...)
+          - metavariable-regex:
+              metavariable: $HASH
+              regex: (?i)^(\w+\.)?(md5|sha1)$
+          - metavariable-regex:
+              metavariable: $METHOD
+              regex: ^(convert|bind|startChunkedConversion)$
+
+      # pointycastle
+      - pattern: MD5Digest(...)
+      - pattern: SHA1Digest(...)
+      - pattern: $PREFIX.MD5Digest(...)
+      - pattern: $PREFIX.SHA1Digest(...)
+      - patterns:
+          - pattern: Digest($NAME)
+          - metavariable-regex:
+              metavariable: $NAME
+              regex: (?i)^["']\s*(md5|sha-?1)\s*["']$
+
+      # package:cryptography
+      - pattern: Md5(...)
+      - pattern: Sha1(...)
+      - pattern: $PREFIX.Md5(...)
+      - pattern: $PREFIX.Sha1(...)
+      - pattern-regex: \bconst\s+(\w+\.)?(Md5|Sha1)\s*\(

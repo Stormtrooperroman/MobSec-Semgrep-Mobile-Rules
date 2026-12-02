@@ -1,0 +1,33 @@
+rules:
+  - id: flutter-webview-debugging
+    message: >-
+      Remote WebView debugging is enabled. This allows an attacker with
+      debugging access to interact with the webview and steal or corrupt data.
+    languages:
+      - dart
+    severity: WARNING
+    metadata:
+      summary: Detects remote WebView debugging enabled via webview_flutter or flutter_inappwebview.
+    pattern-either:
+      - pattern: $C.enableDebugging(true)
+      - pattern: $C..enableDebugging(true)
+      - pattern: $C.setWebContentsDebuggingEnabled(true)
+      - pattern: setWebContentsDebuggingEnabled(true)
+      - pattern: "WebView(..., debuggingEnabled: true, ...)"
+      - patterns:
+          - pattern-either:
+              - pattern: $C.enableDebugging($X)
+              - pattern: $C..enableDebugging($X)
+              - pattern: $C.setWebContentsDebuggingEnabled($X)
+              - pattern: setWebContentsDebuggingEnabled($X)
+              - pattern: "WebView(..., debuggingEnabled: $X, ...)"
+          - pattern-either:
+              - pattern-inside: |
+                  final $X = true;
+                  ...
+              - pattern-inside: |
+                  bool $X = true;
+                  ...
+              - pattern-inside: |
+                  var $X = true;
+                  ...

@@ -1,0 +1,12 @@
+rules:
+  - id: flutter-implicit-intent-internal-communication
+    message: "The app creates an implicit intent with android_intent_plus for internal component communication. Use explicit intents by specifying the package or componentName."
+    languages:
+      - dart
+    severity: WARNING
+    metadata:
+      summary: Detects AndroidIntent objects (android_intent_plus) created with an action but without a package or componentName, which makes the intent implicit.
+    patterns:
+      - pattern: 'AndroidIntent(..., action: $ACTION, ...)'
+      - pattern-not: 'AndroidIntent(..., package: $PACKAGE, ...)'
+      - pattern-not: 'AndroidIntent(..., componentName: $COMPONENT, ...)'

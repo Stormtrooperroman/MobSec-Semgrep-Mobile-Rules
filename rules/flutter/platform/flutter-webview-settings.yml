@@ -1,0 +1,31 @@
+rules:
+  - id: flutter-webview-settings
+    severity: INFO
+    languages:
+      - dart
+    metadata:
+      summary: This rule detects WebView settings related to local file access and JavaScript execution in webview_flutter and flutter_inappwebview.
+    message: "Detected WebView settings."
+    pattern-either:
+      - pattern: $C.setJavaScriptMode($ARG)
+      - pattern: $C..setJavaScriptMode($ARG)
+      - pattern: $C.setAllowFileAccess($ARG)
+      - pattern: $C..setAllowFileAccess($ARG)
+      - pattern: $C.setAllowContentAccess($ARG)
+      - pattern: $C..setAllowContentAccess($ARG)
+      - pattern: "WebView(..., javascriptMode: $ARG, ...)"
+      - pattern: "InAppWebViewSettings(..., javaScriptEnabled: $ARG, ...)"
+      - pattern: "InAppWebViewSettings(..., allowFileAccess: $ARG, ...)"
+      - pattern: "InAppWebViewSettings(..., allowContentAccess: $ARG, ...)"
+      - pattern: "InAppWebViewSettings(..., allowFileAccessFromFileURLs: $ARG, ...)"
+      - pattern: "InAppWebViewSettings(..., allowUniversalAccessFromFileURLs: $ARG, ...)"
+      - pattern: "InAppWebViewOptions(..., javaScriptEnabled: $ARG, ...)"
+      - pattern: "InAppWebViewOptions(..., allowFileAccess: $ARG, ...)"
+      - pattern: "InAppWebViewOptions(..., allowContentAccess: $ARG, ...)"
+      - pattern: "InAppWebViewOptions(..., allowFileAccessFromFileURLs: $ARG, ...)"
+      - pattern: "InAppWebViewOptions(..., allowUniversalAccessFromFileURLs: $ARG, ...)"
+      - pattern: "AndroidInAppWebViewOptions(..., javaScriptEnabled: $ARG, ...)"
+      - pattern: "AndroidInAppWebViewOptions(..., allowFileAccess: $ARG, ...)"
+      - pattern: "AndroidInAppWebViewOptions(..., allowContentAccess: $ARG, ...)"
+      - pattern: "AndroidInAppWebViewOptions(..., allowFileAccessFromFileURLs: $ARG, ...)"
+      - pattern: "AndroidInAppWebViewOptions(..., allowUniversalAccessFromFileURLs: $ARG, ...)"

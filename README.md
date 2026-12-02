@@ -16,7 +16,8 @@ This ruleset is inspired by the [`semgrep-mobile-rules`](https://github.com/Sib-
 
 - [x] Android
 
+- [x] Flutter
+
 - [ ] iOS
 
-- [ ] Flutter
 

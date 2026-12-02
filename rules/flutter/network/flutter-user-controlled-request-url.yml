@@ -1,0 +1,37 @@
+rules:
+  - id: flutter-user-controlled-request-url
+    mode: taint
+    languages:
+      - dart
+    severity: WARNING
+    message: Externally controlled URL reaches an HTTP request and may permit SSRF or unintended schemes.
+    pattern-sources:
+      - pattern-either:
+          - pattern: $CONTROLLER.text
+          - pattern: $REQUEST.queryParameters[$KEY]
+          - pattern: $ROUTE.settings.arguments
+          - pattern: await Clipboard.getData(...)
+    pattern-sanitizers:
+      - pattern: validateUrl(...)
+      - patterns:
+          - pattern: $URL
+          - pattern-inside: |
+              if ($ALLOWED.contains($URL)) { ... }
+      - patterns:
+          - pattern: $URI
+          - pattern-inside: |
+              if ($URI.scheme == "https") { ... }
+      - patterns:
+          - pattern: $URI
+          - pattern-inside: |
+              if ($URI.isScheme("https")) { ... }
+    pattern-sinks:
+      - patterns:
+          - pattern: $CLIENT.$METHOD($URL, ...)
+          - metavariable-regex:
+              metavariable: $METHOD
+              regex: ^(get|post|put|patch|delete|head|download|fetch|request|getUri|postUri|putUri|patchUri|deleteUri|headUri)$
+          - focus-metavariable: $URL
+      - patterns:
+          - pattern: $CLIENT.openUrl($METHOD, $URL)
+          - focus-metavariable: $URL

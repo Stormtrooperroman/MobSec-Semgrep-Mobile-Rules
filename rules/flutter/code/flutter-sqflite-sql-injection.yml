@@ -1,0 +1,12 @@
+rules:
+  - id: flutter-sqflite-sql-injection
+    languages: 
+      - dart
+    severity: ERROR
+    message: Dynamic data is concatenated into a raw sqflite query.
+    pattern-either:
+      - pattern: $DB.rawQuery($A + $B)
+      - pattern: $DB.rawInsert($A + $B)
+      - pattern: $DB.rawUpdate($A + $B)
+      - pattern: $DB.rawDelete($A + $B)
+      - pattern: $DB.execute($A + $B)

@@ -1,0 +1,46 @@
+rules:
+  - id: flutter-isolate-untrusted-message
+    mode: taint
+    languages:
+      - dart
+    severity: WARNING
+    message: >-
+      External data is sent to an isolate without validation.
+    pattern-sources:
+      - pattern-either:
+          - pattern: $CONTROLLER.text
+          - pattern: $ROUTE.settings.arguments
+          - pattern: $REQUEST.queryParameters[$KEY]
+
+    pattern-sanitizers:
+      - pattern-either:
+          - pattern: validate(...)
+          - pattern: sanitize(...)
+          - pattern: int.tryParse(...)
+          - pattern: double.tryParse(...)
+          - pattern: num.tryParse(...)
+          - patterns:
+              - pattern: $SCHEMA.parse(...)
+              - metavariable-regex:
+                  metavariable: $SCHEMA
+                  regex: ^(?!int$|double$|num$|bool$|json$|JsonCodec$|utf8$|Uri$).*$
+
+    pattern-propagators:
+      - pattern: $X + $Y
+        from: $Y
+        to: $X
+      - pattern: '[$X]'
+        from: $X
+        to: $X
+      - pattern: '{..., $K: $V, ...}'
+        from: $V
+        to: $V
+
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: $PORT.send($MESSAGE)
+              - pattern: Isolate.spawn($ENTRY, $MESSAGE, ...)
+              - pattern: Isolate.spawnUri($URI, $ARGS, $MESSAGE, ...)
+              - pattern: Isolate.exit($PORT, $MESSAGE)
+          - focus-metavariable: $MESSAGE

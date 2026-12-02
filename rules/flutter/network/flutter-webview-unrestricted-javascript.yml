@@ -1,0 +1,9 @@
+rules:
+  - id: flutter-webview-unrestricted-javascript
+    languages:
+      - dart
+    severity: WARNING
+    message: Flutter WebView enables unrestricted JavaScript execution.
+    pattern-either:
+      - pattern: $CONTROLLER.setJavaScriptMode(JavaScriptMode.unrestricted)
+      - pattern: 'WebView(..., javascriptMode: JavascriptMode.unrestricted, ...)'

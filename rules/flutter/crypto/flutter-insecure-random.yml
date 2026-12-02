@@ -1,0 +1,13 @@
+rules:
+  - id: flutter-insecure-random
+    languages:
+      - dart
+    severity: WARNING
+    message: >
+      Random() is not cryptographically secure. Use Random.secure() for tokens,
+      nonces, salts, or any security-sensitive value.
+    patterns:
+      - pattern-either:
+          - pattern: Random(...)
+          - pattern: new Random(...)
+      - pattern-not: Random.secure(...)

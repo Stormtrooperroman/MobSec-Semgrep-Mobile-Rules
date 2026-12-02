@@ -9,7 +9,6 @@ rules:
       command execution call. This can lead to command injection.
 
     pattern-sources:
-      # Intent (методы и property-синтаксис Kotlin, включая неявный `intent`)
       - pattern: $I.getStringExtra(...)
       - pattern: $I.getDataString()
       - pattern: $I.getData()

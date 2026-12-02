@@ -1,0 +1,32 @@
+rules:
+  - id: flutter-broken-cipher-class
+    languages:
+      - dart
+    severity: WARNING
+    message: >-
+      Broken or deprecated cipher. DES, 3DES, RC2, RC4 and Blowfish are
+      insecure. Use AES-GCM or ChaCha20-Poly1305 instead.
+    pattern-either:
+      - pattern: DESEngine(...)
+      - pattern: DESedeEngine(...)
+      - pattern: RC2Engine(...)
+      - pattern: RC4Engine(...)
+      - pattern: BlowfishEngine(...)
+      - pattern: DES(...)
+      - pattern: DES3(...)
+
+  - id: flutter-broken-cipher-string
+    languages:
+     - dart
+    severity: WARNING
+    message: >-
+      Broken cipher requested by name: $ALG. Use an AES-GCM or
+      ChaCha20-Poly1305 algorithm instead.
+    patterns:
+      - pattern-either:
+          - pattern: BlockCipher($ALG)
+          - pattern: StreamCipher($ALG)
+          - pattern: PaddedBlockCipher($ALG)
+      - metavariable-regex:
+          metavariable: $ALG
+          regex: ^["'](DES|DESede|3DES|TripleDES|RC2|RC4|ARC4|Blowfish)(/.*)?["']$

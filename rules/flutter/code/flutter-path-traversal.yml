@@ -1,0 +1,22 @@
+rules:
+  - id: flutter-path-traversal
+    mode: taint
+    languages:
+      - dart
+    severity: ERROR
+    message: Externally controlled path reaches a filesystem operation.
+    pattern-sources:
+      - pattern-either:
+          - pattern: $CONTROLLER.text
+          - pattern: $REQUEST.queryParameters[$KEY]
+          - pattern: $ROUTE.settings.arguments
+    pattern-sanitizers:
+      - pattern-either:
+          - pattern: $PATH.canonicalize(...)
+          - pattern: normalize(...)
+          - pattern: validatePath(...)
+    pattern-sinks:
+      - pattern-either:
+          - pattern: File($PATH)
+          - pattern: Directory($PATH)
+          - pattern: FileSystemEntity.$METHOD($PATH, ...)

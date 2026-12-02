@@ -1,0 +1,9 @@
+rules:
+  - id: flutter-bad-certificate-callback-accepts-all
+    languages:
+      - dart
+    severity: ERROR
+    message: HttpClient accepts every TLS certificate.
+    pattern-either:
+      - pattern: $CLIENT.badCertificateCallback = (...) => true
+      - pattern: '$CLIENT.badCertificateCallback = ($CERT, $HOST, $PORT) { return true; }'

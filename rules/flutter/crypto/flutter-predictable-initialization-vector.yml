@@ -1,0 +1,34 @@
+rules:
+  - id: flutter-predictable-initialization-vector
+    message: >-
+      The IV for AES CBC mode must be unpredictable. A static or zero-filled IV
+      makes the ciphertext vulnerable to Chosen Plaintext Attack, and an IV
+      generated with an insecure PRNG (dart:math Random()) can be predicted by
+      an attacker. Generate the IV with IV.fromSecureRandom() or Random.secure().
+    languages:
+      - dart
+    severity: ERROR
+    metadata:
+      summary: Detects initialization vectors (encrypt package) that are hardcoded, zero-filled, or generated with a non-cryptographic PRNG.
+    pattern-either:
+      - pattern: IV.fromUtf8("...")
+      - pattern: $P.IV.fromUtf8("...")
+      - pattern: IV.fromBase64("...")
+      - pattern: $P.IV.fromBase64("...")
+      - pattern: IV.fromBase16("...")
+      - pattern: $P.IV.fromBase16("...")
+      - pattern: IV.allZerosOfLength(...)
+      - pattern: $P.IV.allZerosOfLength(...)
+      - pattern: IV(Uint8List.fromList([...]))
+      - pattern: $P.IV(Uint8List.fromList([...]))
+      - pattern: IV(Uint8List($N))
+      - pattern: $P.IV(Uint8List($N))
+      - pattern: IV(Uint8List.fromList(List.generate($N, (...) => Random(...).nextInt($M))))
+      - pattern: $P.IV(Uint8List.fromList(List.generate($N, (...) => Random(...).nextInt($M))))
+      - patterns:
+          - pattern-either:
+              - pattern: IV(Uint8List.fromList(List.generate($N, (...) => $R.nextInt($M))))
+              - pattern: $P.IV(Uint8List.fromList(List.generate($N, (...) => $R.nextInt($M))))
+          - pattern-inside: |
+              final $R = Random(...);
+              ...

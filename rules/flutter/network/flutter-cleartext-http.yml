@@ -1,0 +1,14 @@
+rules:
+  - id: flutter-cleartext-http
+    languages:
+      - dart
+    severity: WARNING
+    message: Flutter application connects to a cleartext HTTP endpoint.
+    patterns:
+      - pattern-either:
+          - pattern: Uri.parse($URL)
+          - pattern: Uri.http(...)
+          - pattern: http.$METHOD(Uri.parse($URL), ...)
+      - metavariable-regex:
+          metavariable: $URL
+          regex: '.*http://(?!localhost|127[.]0[.]0[.]1).*'

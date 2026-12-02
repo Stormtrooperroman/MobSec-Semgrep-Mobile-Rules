@@ -1,0 +1,18 @@
+rules:
+  - id: flutter-html-untrusted-data
+    mode: taint
+    languages:
+      - dart
+    severity: WARNING
+    message: Untrusted HTML is rendered by a Flutter HTML widget.
+    pattern-sources:
+      - pattern-either:
+          - pattern: $CONTROLLER.text
+          - pattern: $RESPONSE.body
+          - pattern: $ROUTE.settings.arguments
+    pattern-sanitizers:
+      - pattern-either:
+          - pattern: sanitizeHtml(...)
+          - pattern: HtmlEscape(...).convert(...)
+    pattern-sinks:
+      - pattern: 'Html(data: $DATA, ...)'

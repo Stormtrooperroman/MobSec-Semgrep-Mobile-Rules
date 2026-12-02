@@ -1,0 +1,93 @@
+rules:
+  - id: dart-command-injection-taint
+    languages:
+      - dart
+    severity: ERROR
+    message: >-
+      Untrusted data flows into a process invocation (dart:io Process), which
+      can lead to command injection. Do not pass user input as the executable
+      or as an argument to a shell (`sh -c`, `cmd /c`, `runInShell: true`).
+      Validate against an allowlist and pass arguments as separate list
+      elements without a shell.
+    mode: taint
+    pattern-sources:
+      - patterns:
+          - pattern: $C.text
+          - metavariable-regex:
+              metavariable: $C
+              regex: (?i).*(controller|ctrl|field|input).*
+      - patterns:
+          - pattern: $CALL.arguments
+          - metavariable-regex:
+              metavariable: $CALL
+              regex: (?i)^(call|methodCall|methodcall|msg|message)$
+      - pattern: $U.queryParameters
+      - pattern: $U.queryParametersAll
+      - pattern: Uri.base
+      - pattern: $U.fragment
+      - pattern: stdin.readLineSync(...)
+      - patterns:
+          - pattern: $R.body
+          - metavariable-regex:
+              metavariable: $R
+              regex: (?i).*(response|resp|res)$
+      - patterns:
+          - pattern: |
+              $F(..., String $X, ...) { ... }
+          - focus-metavariable: $X
+          - metavariable-regex:
+              metavariable: $X
+              regex: (?i)^(userInput|input|cmd|command|host|url|path|filename|fileName|arg|args)$
+    pattern-sanitizers:
+      - pattern: int.parse(...)
+      - pattern: int.tryParse(...)
+      - pattern: Uri.encodeComponent(...)
+      - patterns:
+          - pattern: $ALLOW.contains($X)
+          - metavariable-regex:
+              metavariable: $ALLOW
+              regex: (?i).*(allow|whitelist|permitted).*
+          - focus-metavariable: $X
+        by-side-effect: true
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: Process.run($EXE, ...)
+              - pattern: Process.runSync($EXE, ...)
+              - pattern: Process.start($EXE, ...)
+          - focus-metavariable: $EXE
+      - patterns:
+          - pattern-either:
+              - pattern: 'Process.run($EXE, $ARGS, ..., runInShell: true, ...)'
+              - pattern: 'Process.runSync($EXE, $ARGS, ..., runInShell: true, ...)'
+              - pattern: 'Process.start($EXE, $ARGS, ..., runInShell: true, ...)'
+          - focus-metavariable: $ARGS
+      - patterns:
+          - pattern-either:
+              - pattern: Process.run($SH, [$FLAG, $CMD, ...], ...)
+              - pattern: Process.runSync($SH, [$FLAG, $CMD, ...], ...)
+              - pattern: Process.start($SH, [$FLAG, $CMD, ...], ...)
+          - metavariable-regex:
+              metavariable: $SH
+              regex: (?i)^['"](/?(system/bin/|bin/|usr/bin/)?(sh|bash|zsh|ash|dash|su|cmd|cmd\.exe|powershell|powershell\.exe|pwsh))['"]$
+          - focus-metavariable: $CMD
+
+  - id: dart-command-injection-shell-interpolation
+    languages:
+      - dart
+    severity: WARNING
+    message: >-
+      A shell command is built via string interpolation or concatenation. If
+      any part is user-controlled, this can lead to command injection. Pass
+      arguments as separate list elements and avoid using a shell.
+    patterns:
+      - pattern-either:
+          - pattern: Process.run($SH, [$FLAG, "...$X..."], ...)
+          - pattern: Process.runSync($SH, [$FLAG, "...$X..."], ...)
+          - pattern: Process.start($SH, [$FLAG, "...$X..."], ...)
+          - pattern: Process.run($SH, [$FLAG, $A + $B], ...)
+          - pattern: Process.runSync($SH, [$FLAG, $A + $B], ...)
+          - pattern: Process.start($SH, [$FLAG, $A + $B], ...)
+      - metavariable-regex:
+          metavariable: $SH
+          regex: (?i)^['"](/?(system/bin/|bin/|usr/bin/)?(sh|bash|zsh|ash|dash|su|cmd|cmd\.exe|powershell|powershell\.exe|pwsh))['"]$

@@ -1,0 +1,18 @@
+rules:
+  - id: flutter-process-run-untrusted-input
+    mode: taint
+    languages:
+      - dart
+    severity: ERROR
+    message: Externally controlled data reaches Process.run or Process.start.
+    pattern-sources:
+      - pattern-either:
+          - pattern: $CONTROLLER.text
+          - pattern: $REQUEST.queryParameters[$KEY]
+          - pattern: $ROUTE.settings.arguments
+          - pattern: await Clipboard.getData(...)
+    pattern-sinks:
+      - pattern-either:
+          - pattern: Process.run($COMMAND, $ARGS, ...)
+          - pattern: Process.runSync($COMMAND, $ARGS, ...)
+          - pattern: Process.start($COMMAND, $ARGS, ...)

@@ -1,0 +1,46 @@
+rules:
+  - id: flutter-method-channel-untrusted-arguments
+    mode: taint
+    languages:
+      - dart
+    severity: WARNING
+    message: >-
+      External data crosses a Flutter MethodChannel boundary without validation.
+    pattern-sources:
+      - pattern-either:
+          - pattern: $CONTROLLER.text
+          - pattern: $ROUTE.settings.arguments
+          - pattern: $MESSAGE.message
+          - pattern: $REQUEST.queryParameters[$KEY]
+
+    pattern-sanitizers:
+      - pattern-either:
+          - pattern: validate(...)
+          - pattern: sanitize(...)
+          - patterns:
+              - pattern: $SCHEMA.parse(...)
+              - metavariable-regex:
+                  metavariable: $SCHEMA
+                  regex: ^(?!int$|double$|num$|bool$|json$|JsonCodec$|utf8$|Uri$).*$
+          - pattern: int.tryParse(...)
+          - pattern: double.tryParse(...)
+
+    pattern-propagators:
+      - pattern: $X + $Y
+        from: $Y
+        to: $X
+      - pattern: '[$X]'
+        from: $X
+        to: $X
+      - pattern: '{..., $K: $V, ...}'
+        from: $V
+        to: $V
+
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: $CHANNEL.invokeMethod($METHOD, $ARGUMENTS, ...)
+              - pattern: $CHANNEL.invokeMethodSilently($METHOD, $ARGUMENTS, ...)
+              - pattern: $CHANNEL.invokeListMethod($METHOD, $ARGUMENTS, ...)
+              - pattern: $CHANNEL.invokeMapMethod($METHOD, $ARGUMENTS, ...)
+          - focus-metavariable: $ARGUMENTS

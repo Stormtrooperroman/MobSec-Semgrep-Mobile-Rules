@@ -1,0 +1,17 @@
+rules:
+  - id: flutter-broken-encryption-modes
+    languages:
+      - dart
+    severity: WARNING
+    message: >-
+      ECB mode leaks plaintext patterns. Use GCM (or CBC/CTR with a MAC)
+      with a random IV/nonce.
+    pattern-either:
+      - pattern: AESMode.ecb
+      - pattern: $ALIAS.AESMode.ecb
+      - pattern: ECBBlockCipher(...)
+      - patterns:
+          - pattern: BlockCipher($ALG)
+          - metavariable-regex:
+              metavariable: $ALG
+              regex: ^["'][A-Za-z0-9]+/ECB.*["']$
